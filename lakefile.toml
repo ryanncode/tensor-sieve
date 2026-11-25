@@ -23,6 +23,9 @@ name = "TensorSieve"
 [[lean_lib]]
 name = "PTSymmetry"
 
+[[lean_lib]]
+name = "AlpogeToy"
+
 [[lean_exe]]
 name = "tensor_sieve"
 srcDir = "cmd"
