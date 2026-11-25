@@ -1,4 +1,6 @@
 import AlpogeToy.Contracts.FixtureContract
 import AlpogeToy.FieldsAndCurves.README
+import AlpogeToy.FieldsAndCurves.FiniteFieldChars
 import AlpogeToy.Engines.README
+import AlpogeToy.Engines.PathQuadricParseval
 import AlpogeToy.Certificates.README
