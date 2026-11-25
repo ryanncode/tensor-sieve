@@ -7,6 +7,7 @@ import AlpogeToy.Engines.HasseHyperderivative
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.RingTheory.Polynomial.Basic
+import Mathlib.RingTheory.LocalRing.ResidueField.Basic
 
 /-!
 # Frobenius-Wronskian Linear Dependency and Stepanov Degree-Multiplicity Bound
@@ -86,6 +87,57 @@ theorem stepanov_vanishing_card_bound {K : Type*} [Field K]
     rw [natDegree_prod _ _ (fun x _ => pow_ne_zero m (X_sub_C_ne_zero x))]
     simp [natDegree_pow, Finset.sum_const, smul_eq_mul, mul_comm]
   omega
+
+/-- Local-ring Stepanov zero count matching `New.stepanov_count` in twisted-Hecke elementary
+divisors: lifts of distinct residue classes of a finite local ring `W` remain unit-separated in
+any commutative ring `R` via `ι : W →+* R`, forcing `E * card (ResidueField W) ≤ Φ.natDegree`. -/
+theorem stepanov_local_ring_count {R W : Type*} [CommRing R] [CommRing W] [IsLocalRing W]
+    [Fintype (IsLocalRing.ResidueField W)] (ι : W →+* R)
+    {Φ : R[X]} (E : ℕ) (hΦ : Φ ≠ 0)
+    (hzero : ∀ x : W, X ^ E ∣ Polynomial.taylor (ι x) Φ) :
+    E * Fintype.card (IsLocalRing.ResidueField W) ≤ Φ.natDegree := by
+  let a : IsLocalRing.ResidueField W → R := fun x =>
+    ι (Function.surjInv IsLocalRing.residue_surjective x)
+  have hunit : ∀ x y : IsLocalRing.ResidueField W, x ≠ y → IsUnit (a x - a y) := by
+    intro x y hxy
+    rw [← map_sub]
+    refine IsUnit.map ι ?_
+    rw [← IsLocalRing.residue_ne_zero_iff_isUnit, map_sub,
+      Function.surjInv_eq IsLocalRing.residue_surjective,
+      Function.surjInv_eq IsLocalRing.residue_surjective, sub_ne_zero]
+    exact hxy
+  have hdvd_each : ∀ x : IsLocalRing.ResidueField W, (X - C (a x)) ^ E ∣ Φ := fun x =>
+    Polynomial.X_sub_C_pow_dvd_iff.mpr (hzero _)
+  have hcoprime : Set.Pairwise ((Finset.univ : Finset (IsLocalRing.ResidueField W)) :
+      Set (IsLocalRing.ResidueField W))
+      fun x y => IsCoprime ((X - C (a x)) ^ E) ((X - C (a y)) ^ E) := by
+    intro x _ y _ hxy
+    exact (Polynomial.isCoprime_X_sub_C_of_isUnit_sub (hunit x y hxy)).pow
+  have hdvd_prod : (∏ x : IsLocalRing.ResidueField W, (X - C (a x)) ^ E) ∣ Φ :=
+    Finset.prod_dvd_of_coprime hcoprime (fun x _ => hdvd_each x)
+  have : Nontrivial R := Nontrivial.of_polynomial_ne hΦ
+  classical
+  have hprod_deg : ∀ s : Finset (IsLocalRing.ResidueField W),
+      (∏ x ∈ s, (X - C (a x))).Monic ∧ (∏ x ∈ s, (X - C (a x))).natDegree = s.card := by
+    intro s
+    induction s using Finset.induction with
+    | empty => simp
+    | @insert x s hx ih =>
+      have h_ins_card : (insert x s).card = s.card + 1 := by simp [hx]
+      rw [Finset.prod_insert hx, h_ins_card]
+      have hx_m : (X - C (a x)).Monic := monic_X_sub_C (a x)
+      refine ⟨hx_m.mul ih.1, ?_⟩
+      rw [hx_m.natDegree_mul ih.1, natDegree_X_sub_C, ih.2, add_comm]
+  obtain ⟨h_monic, h_base_deg⟩ := hprod_deg Finset.univ
+  have hprod_eq : (∏ x : IsLocalRing.ResidueField W, (X - C (a x))) ^ E =
+      ∏ x : IsLocalRing.ResidueField W, (X - C (a x)) ^ E :=
+    (Finset.prod_pow _ _ _).symm
+  have h_deg : ((∏ x : IsLocalRing.ResidueField W, (X - C (a x))) ^ E).natDegree =
+      E * Fintype.card (IsLocalRing.ResidueField W) := by
+    rw [h_monic.natDegree_pow, h_base_deg, Finset.card_univ, mul_comm]
+  by_contra hlt
+  push Not at hlt
+  exact (h_monic.pow E).not_dvd_of_natDegree_lt hΦ (h_deg ▸ hlt) (hprod_eq ▸ hdvd_prod)
 
 end StepanovMultiplicityBound
 

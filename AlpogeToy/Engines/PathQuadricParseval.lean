@@ -273,4 +273,76 @@ theorem harmonicTerm_norm_sq_le (t : ZMod p → ℂ) (ht : ∀ x, ‖t x‖ ≤ 
 
 end IteratedParseval
 
+section FullRemainderAndWindow
+
+variable (p : ℕ) [Fact (Nat.Prime p)]
+
+/-- Full `q * N_{k+1} = M^{k+1} + R_{k+1}` Parseval remainder bound summed over all `h ≠ 0`:
+`‖remainderSum t k‖ ≤ (p - 1) * √(p ^ (k + 2))`. -/
+theorem remainderSum_norm_le (t : ZMod p → ℂ) (ht : ∀ x, ‖t x‖ ≤ 1) (k : ℕ) :
+    ‖remainderSum t k‖ ≤ ((p - 1 : ℕ) : ℝ) * Real.sqrt ((p : ℝ) ^ (k + 2)) := by
+  unfold remainderSum
+  have htri : ‖∑ h ∈ (Finset.univ.erase 0 : Finset (ZMod p)), harmonicTerm t k h‖ ≤
+      ∑ h ∈ (Finset.univ.erase 0 : Finset (ZMod p)), ‖harmonicTerm t k h‖ :=
+    norm_sum_le _ _
+  have hterm : ∀ h ∈ (Finset.univ.erase 0 : Finset (ZMod p)),
+      ‖harmonicTerm t k h‖ ≤ Real.sqrt ((p : ℝ) ^ (k + 2)) := by
+    intro h hh
+    have hne : h ≠ 0 := (Finset.mem_erase.mp hh).1
+    exact Real.le_sqrt_of_sq_le (harmonicTerm_norm_sq_le p t ht hne k)
+  have hsum_le : ∑ h ∈ (Finset.univ.erase 0 : Finset (ZMod p)), ‖harmonicTerm t k h‖ ≤
+      ∑ _h ∈ (Finset.univ.erase 0 : Finset (ZMod p)), Real.sqrt ((p : ℝ) ^ (k + 2)) :=
+    Finset.sum_le_sum hterm
+  have hcard : #(Finset.univ.erase 0 : Finset (ZMod p)) = p - 1 := by
+    rw [Finset.card_erase_of_mem (Finset.mem_univ 0), Finset.card_univ, ZMod.card]
+  have hconst : ∑ _h ∈ (Finset.univ.erase 0 : Finset (ZMod p)), Real.sqrt ((p : ℝ) ^ (k + 2)) =
+      ((p - 1 : ℕ) : ℝ) * Real.sqrt ((p : ℝ) ^ (k + 2)) := by
+    rw [Finset.sum_const, hcard, nsmul_eq_mul]
+  exact htri.trans (hsum_le.trans_eq hconst)
+
+/-- Complete finite-field path-quadric discrepancy bound:
+`‖p * quadricCount t k - (zeroMode t) ^ (k + 1)‖ ≤ (p - 1) * √(p ^ (k + 2))`. -/
+theorem alpoge_path_quadric_error_bound (t : ZMod p → ℂ) (ht : ∀ x, ‖t x‖ ≤ 1) (k : ℕ) :
+    ‖(p : ℂ) * quadricCount t k - (zeroMode t) ^ (k + 1)‖ ≤
+      ((p - 1 : ℕ) : ℝ) * Real.sqrt ((p : ℝ) ^ (k + 2)) := by
+  have hid : (p : ℂ) * quadricCount t k - (zeroMode t) ^ (k + 1) = remainderSum t k := by
+    have h := alpoge_path_quadric_identity t k
+    exact sub_eq_of_eq_add' h
+  rw [hid]
+  exact remainderSum_norm_le p t ht k
+
+/-- Finite non-cancellation barrier: when every term `a i` over `s` is nonnegative, no single term
+can hide behind opposite signs, so every `a j` is trapped below the total sum. -/
+theorem nonneg_term_le_finset_sum {ι : Type*} (s : Finset ι) (a : ι → ℝ)
+    (ha : ∀ i ∈ s, 0 ≤ a i) {j : ι} (hj : j ∈ s) :
+    a j ≤ ∑ i ∈ s, a i :=
+  Finset.single_le_sum ha hj
+
+/-- Finite weighted two-scale positivity window: if positive weights `w` force a weighted
+average `∑ w i * (E i - X * E' i) ≤ (∑ w i) * B` over `s`, some `u ∈ s` hits `≤ B`. -/
+theorem exists_window_point_le_of_weighted_sum {ι : Type*} (s : Finset ι) (hs : s.Nonempty)
+    (w E E' : ι → ℝ) (X B : ℝ) (hw : ∀ i ∈ s, 0 < w i)
+    (hsum : ∑ i ∈ s, w i * (E i - X * E' i) ≤ (∑ i ∈ s, w i) * B) :
+    ∃ u ∈ s, E u - X * E' u ≤ B := by
+  by_contra hnone
+  push Not at hnone
+  have hstrict : ∀ i ∈ s, w i * B < w i * (E i - X * E' i) := fun i hi =>
+    mul_lt_mul_of_pos_left (hnone i hi) (hw i hi)
+  have hsum_lt : ∑ i ∈ s, w i * B < ∑ i ∈ s, w i * (E i - X * E' i) :=
+    Finset.sum_lt_sum_of_nonempty hs hstrict
+  have hfactor : ∑ i ∈ s, w i * B = (∑ i ∈ s, w i) * B := (Finset.sum_mul s w B).symm
+  linarith
+
+/-- Complete-graph quadric `∑_{i < j} x_i * x_j`, contrasting `fn. 3`'s all-to-all Gauss-sum
+reciprocity graph against the sparser nearest-neighbor `pathQuadric`. -/
+def completeGraphQuadric {N : ℕ} {k : ℕ} (x : Fin (k + 1) → ZMod N) : ZMod N :=
+  ∑ i : Fin (k + 1), ∑ j : Fin (k + 1), if i < j then x i * x j else 0
+
+/-- At two variables (`k = 1`), `completeGraphQuadric` coincides identically with `pathQuadric`. -/
+theorem completeGraphQuadric_one_eq_pathQuadric {N : ℕ} (x : Fin 2 → ZMod N) :
+    completeGraphQuadric x = pathQuadric x := by
+  simp [completeGraphQuadric, pathQuadric, Fin.sum_univ_two]
+
+end FullRemainderAndWindow
+
 end AlpogeToy.Engines

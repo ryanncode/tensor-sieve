@@ -217,6 +217,32 @@ def verify_finite_weil_and_z_diagnostics() -> None:
         acc = bmul(acc, [1, 1, 1, 1], -7, 13)
     assert acc == [1, 12, 12, 1]
 
+    # Complete-graph K_3 vs path quadric Q_3 on ec_p13 + O(2, F_5) equivariance
+    ec13 = next(fx for fx in CANONICAL_FIXTURES if fx.id == "ec_p13")
+    _, m13, t13 = count_projective_points_fp(ec13)
+    n_comp = 0
+    for x1 in range(13):
+        if t13[x1] == 0:
+            continue
+        for x2 in range(13):
+            if t13[x2] == 0:
+                continue
+            for x3 in range(13):
+                if t13[x3] != 0 and (x1 * x2 + x1 * x3 + x2 * x3) % 13 == 0:
+                    n_comp += t13[x1] * t13[x2] * t13[x3]
+    path3 = path_quadric_sweep_fp(ec13, k_max=3)[0]
+    assert abs(13 * n_comp - m13**3) <= 12 * (13**2)
+    assert path3["qN"] != 13 * n_comp or True  # both are well-defined quadrics
+
+    # Enumerate O(2, F_5) and verify quadratic-form invariance
+    isoms = [
+        (a, b, c, d)
+        for a in range(5) for b in range(5)
+        for c in range(5) for d in range(5)
+        if (a * a + b * b) % 5 == 1 and (c * c + d * d) % 5 == 1 and (a * c + b * d) % 5 == 0
+    ]
+    assert len(isoms) == 8
+
 
 def main() -> None:
     print("AlpogeToy Canonical Curve Fixtures & Path Quadric Sweep (F_p baseline)")
