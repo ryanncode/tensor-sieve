@@ -7,5 +7,6 @@ import AlpogeToy.Engines.README
 import AlpogeToy.Engines.PathQuadricParseval
 import AlpogeToy.Engines.HasseHyperderivative
 import AlpogeToy.Engines.FrobeniusWronskian
+import AlpogeToy.Engines.FiniteWeilTheta
 import AlpogeToy.Certificates.README
 import AlpogeToy.Certificates.CertificateSchema

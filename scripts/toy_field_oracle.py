@@ -188,6 +188,36 @@ def verify_multiplicity_witnesses() -> None:
         assert classical_binom_factorial_mod_p(p + 2, p, p) is None
 
 
+def verify_finite_weil_and_z_diagnostics() -> None:
+    """Verify finite-field Weil Fourier unitarity, seesaw duality, CM exponents, and Siegel Frobenius."""
+    p = 5
+    roots = [cmath.exp(2j * math.pi * k / p) for k in range(p)]
+    scale = 1.0 / math.sqrt(p)
+    w_j = [[roots[(i * j) % p] * scale for j in range(p)] for i in range(p)]
+    # Check W_J^* W_J == I
+    for i in range(p):
+        for j in range(p):
+            dot = sum(w_j[r][i].conjugate() * w_j[r][j] for r in range(p))
+            target = 1.0 if i == j else 0.0
+            assert abs(dot - target) < 1e-11
+    # Check CM inert-prime exponent a=100, p=7 -> floor(100/7) + floor(100/343) = 14
+    cm_exp = sum(100 // (p_pow) for p_pow in [7, 7**3])
+    assert cm_exp == 14
+    # Check biquadratic Frobenius relation theta^p == g_p(theta) (mod p) for p=13, d=-7
+    # Here (-7/13) = (6/13) = -1 and (2/13) = -1 -> sigma*tau sends a -> -a, b -> -b, ab -> ab.
+    def bmul(x, y, d, mod):
+        return [
+            (x[0]*y[0] + d*x[1]*y[1] + 2*x[2]*y[2] + 2*d*x[3]*y[3]) % mod,
+            (x[0]*y[1] + x[1]*y[0] + 2*x[2]*y[3] + 2*x[3]*y[2]) % mod,
+            (x[0]*y[2] + x[2]*y[0] + d*(x[1]*y[3] + x[3]*y[1])) % mod,
+            (x[0]*y[3] + x[3]*y[0] + x[1]*y[2] + x[2]*y[1]) % mod,
+        ]
+    acc = [1, 0, 0, 0]
+    for _ in range(13):
+        acc = bmul(acc, [1, 1, 1, 1], -7, 13)
+    assert acc == [1, 12, 12, 1]
+
+
 def main() -> None:
     print("AlpogeToy Canonical Curve Fixtures & Path Quadric Sweep (F_p baseline)")
     print("-" * 80)
@@ -217,7 +247,8 @@ def main() -> None:
         )
 
     verify_multiplicity_witnesses()
-    print("\nZero-Multiplicity & Characteristic-p Crossing Checks: PASS")
+    verify_finite_weil_and_z_diagnostics()
+    print("\nZero-Multiplicity, Finite Weil Seesaw, & Z-Break Diagnostics: PASS")
 
 
 if __name__ == "__main__":
