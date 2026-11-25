@@ -133,6 +133,61 @@ def path_quadric_sweep_fp(fx: CurveFixture, k_max: int = 8) -> list[dict]:
     return rows
 
 
+def lucas_binom_mod_p(n: int, k: int, p: int) -> int:
+    if k > n:
+        return 0
+    res = 1
+    while n > 0 or k > 0:
+        ni, ki = n % p, k % p
+        if ki > ni:
+            return 0
+        num, den = 1, 1
+        for j in range(ki):
+            num = (num * (ni - j)) % p
+            den = (den * (j + 1)) % p
+        res = (res * num * pow(den, p - 2, p)) % p
+        n //= p
+        k //= p
+    return res
+
+
+def classical_binom_factorial_mod_p(n: int, k: int, p: int):
+    if k > n:
+        return 0
+    if k >= p or (n - k) >= p:
+        return None
+    fn, fk, fnk = 1, 1, 1
+    for i in range(1, n + 1):
+        m = i % p
+        if m == 0:
+            return None
+        fn = (fn * m) % p
+        if i <= k:
+            fk = (fk * m) % p
+        if i <= n - k:
+            fnk = (fnk * m) % p
+    return (fn * pow((fk * fnk) % p, p - 2, p)) % p
+
+
+def verify_multiplicity_witnesses() -> None:
+    """Verify concrete Hasse-Stepanov and characteristic-p crossing witnesses."""
+    # Witness 1: ec_p29 (p = 29, A = 25, B = 4, m = 6) -> deg <= 138, bound <= 50 < 59
+    ec29 = next(fx for fx in CANONICAL_FIXTURES if fx.id == "ec_p29")
+    n_proj, _, t_vals = count_projective_points_fp(ec29)
+    s_plus = sum(1 for v in t_vals if v == 1)
+    s_zero = sum(1 for v in t_vals if v == 0)
+    assert n_proj == 1 + 2 * s_plus + s_zero == 36
+    assert 6 * s_plus <= 138
+    assert 1 + 2 * (138 // 6) + 3 == 50 < 2 * ec29.prime + 1
+
+    # Witness 2: Lucas theorem vs factorial division at characteristic boundary m >= p
+    for p in [5, 7, 11]:
+        assert lucas_binom_mod_p(p, p, p) == 1
+        assert classical_binom_factorial_mod_p(p, p, p) is None
+        assert lucas_binom_mod_p(p + 2, p, p) == 1
+        assert classical_binom_factorial_mod_p(p + 2, p, p) is None
+
+
 def main() -> None:
     print("AlpogeToy Canonical Curve Fixtures & Path Quadric Sweep (F_p baseline)")
     print("-" * 80)
@@ -160,6 +215,9 @@ def main() -> None:
             f"ratio={last['parseval_ratio']:.4f}  |R|^(1/k)={last['r_kth_root']:.3f}  "
             f"sqrt(p)={last['sqrt_p']:.3f}"
         )
+
+    verify_multiplicity_witnesses()
+    print("\nZero-Multiplicity & Characteristic-p Crossing Checks: PASS")
 
 
 if __name__ == "__main__":

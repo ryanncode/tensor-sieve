@@ -1,6 +1,11 @@
 import AlpogeToy.Contracts.FixtureContract
+import AlpogeToy.Contracts.CurveDomain
+import AlpogeToy.Contracts.PointCountBound
 import AlpogeToy.FieldsAndCurves.README
 import AlpogeToy.FieldsAndCurves.FiniteFieldChars
 import AlpogeToy.Engines.README
 import AlpogeToy.Engines.PathQuadricParseval
+import AlpogeToy.Engines.HasseHyperderivative
+import AlpogeToy.Engines.FrobeniusWronskian
 import AlpogeToy.Certificates.README
+import AlpogeToy.Certificates.CertificateSchema
