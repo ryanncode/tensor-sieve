@@ -13,4 +13,3 @@ build/
 .vscode/.pylintrc
 __pycache__/
 *.pyc
-EOF

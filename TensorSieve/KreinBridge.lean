@@ -259,7 +259,7 @@ instance sliceHasJOperator (slice : List ℕ) : PTSymmetry.HasJOperator ℝ (Sli
     refine Finset.sum_congr rfl fun i _ => by ring
 
 theorem slice_majorantInner_eq_dot (slice : List ℕ) (x y : SliceVec slice) :
-    PTSymmetry.majorantInner (𝕜 := ℝ) (E := SliceVec slice) x y =
+    PTSymmetry.majorantInner (E := SliceVec slice) x y =
       ∑ i : Fin slice.length, x i * y i := by
   change ∑ i : Fin slice.length, sliceParityR slice i * (sliceParityR slice i * x i) * y i =
     ∑ i : Fin slice.length, x i * y i
@@ -271,12 +271,12 @@ theorem slice_majorantInner_eq_dot (slice : List ℕ) (x y : SliceVec slice) :
 
 /-- The Majorant inner product `[J x, y]` on `SliceVec slice` is strictly positive definite. -/
 instance sliceMajorantPositiveDefinite (slice : List ℕ) :
-    PTSymmetry.MajorantPositiveDefinite ℝ (SliceVec slice) where
-  conj_symm x y := by
-    simp only [starRingEnd_apply, star_trivial, slice_majorantInner_eq_dot]
+    PTSymmetry.MajorantPositiveDefinite (SliceVec slice) where
+  symm x y := by
+    simp only [slice_majorantInner_eq_dot]
     refine Finset.sum_congr rfl fun i _ => by ring
-  re_nonneg x := by
-    simp only [RCLike.re_to_real, slice_majorantInner_eq_dot]
+  nonneg x := by
+    simp only [slice_majorantInner_eq_dot]
     exact Finset.sum_nonneg fun i _ => mul_self_nonneg (x i)
   definite x hx := by
     rw [slice_majorantInner_eq_dot] at hx
@@ -290,7 +290,7 @@ instance sliceMajorantPositiveDefinite (slice : List ℕ) :
     change (x i + y i) * z i = x i * z i + y i * z i
     ring
   smul_left x y r := by
-    simp only [starRingEnd_apply, star_trivial, slice_majorantInner_eq_dot, Finset.mul_sum]
+    simp only [slice_majorantInner_eq_dot, Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
     change (r * x i) * y i = r * (x i * y i)
     ring
@@ -324,7 +324,7 @@ def sliceRealKreinLinearMap (slice : List ℕ) : SliceVec slice →ₗ[ℝ] Slic
 
 /-- `sliceRealKreinLinearMap` is `PTSymmetry.IsJAdjoint` in `SliceVec slice`. -/
 instance sliceRealKreinLinearMap_isJAdjoint (slice : List ℕ) :
-    PTSymmetry.IsJAdjoint (𝕜 := ℝ) (E := SliceVec slice) (sliceRealKreinLinearMap slice) where
+    PTSymmetry.IsJAdjoint (E := SliceVec slice) (sliceRealKreinLinearMap slice) where
   j_adjoint x y := by
     change ∑ i : Fin slice.length,
         sliceParityR slice i * (sliceRealKreinOp slice *ᵥ x) i * y i =

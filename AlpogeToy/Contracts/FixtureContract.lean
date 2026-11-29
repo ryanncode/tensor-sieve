@@ -46,6 +46,8 @@ def canonicalFixtures : List CurveFixture :=
       curve := .ellipticWeierstrass 2 1 }
   , { id := "ec_p29", prime := 29, extensionDegree := 1, genus := 1,
       curve := .ellipticWeierstrass 1 1 }
+  , { id := "ec_p5_ext2", prime := 5, extensionDegree := 2, genus := 1,
+      curve := .ellipticWeierstrass 1 1 }
   , { id := "as_p5", prime := 5, extensionDegree := 1, genus := 2,
       curve := .artinSchreierQuadratic 1 }
   , { id := "as_p7", prime := 7, extensionDegree := 1, genus := 3,
@@ -67,6 +69,9 @@ theorem ec_p19_large_m_nonsingular : isEllipticNonsingular 19 2 1 = true := by
   decide
 
 theorem ec_p29_nonsingular : isEllipticNonsingular 29 1 1 = true := by
+  decide
+
+theorem ec_p5_ext2_nonsingular : isEllipticNonsingular 5 1 1 = true := by
   decide
 
 end AlpogeToy.Contracts

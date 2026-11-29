@@ -40,23 +40,23 @@ Validates the geometric properties of the indefinite Krein Space metric, specifi
 verifying the fundamental $J$-operator involution, orthogonal projections, and $J$-self-adjointness.
 -/
 
-variable {𝕜 : Type*} {E : Type*} [RCLike 𝕜] [AddCommGroup E] [Module 𝕜 E]
-    [KreinSpace 𝕜 E] [HasJOperator 𝕜 E] [MajorantPositiveDefinite 𝕜 E]
+variable {E : Type*} [AddCommGroup E] [Module ℝ E]
+    [KreinSpace ℝ E] [HasJOperator ℝ E] [MajorantPositiveDefinite E]
 
 /-
 Verifies that the Majorant Topology correctly synthesizes as a strictly positive-definite
-Inner Product Space without clashing with the underlying indefinite metric.
+real Inner Product Space without clashing with the underlying indefinite metric.
 -/
-#synth InnerProductSpace 𝕜 (MajorantTopology E)
+#synth InnerProductSpace ℝ (MajorantTopology E)
 
-omit [HasJOperator 𝕜 E] [MajorantPositiveDefinite 𝕜 E] in
+omit [HasJOperator ℝ E] [MajorantPositiveDefinite E] in
 /--
 Proves that the geometric intersection of the positive definite $V^+$ subspace
 and the negative definite $V^-$ subspace resolves strictly to the zero vector ($\bot$).
 -/
 lemma V_plus_inter_V_minus_eq_bot :
-    (KreinSpace.V_plus (R := 𝕜) (V := E)) ⊓ (KreinSpace.V_minus (R := 𝕜) (V := E)) = ⊥ :=
-  (KreinSpace.is_compl (R := 𝕜) (V := E)).inf_eq_bot
+    (KreinSpace.V_plus (R := ℝ) (V := E)) ⊓ (KreinSpace.V_minus (R := ℝ) (V := E)) = ⊥ :=
+  (KreinSpace.is_compl (R := ℝ) (V := E)).inf_eq_bot
 
 /--
 Provides an explicit continuous geometric space (the real plane $\mathbb{R}^2$) equipped with
@@ -80,35 +80,29 @@ theorem exists_negative_norm : ∃ x : ℝ × ℝ, myBilin x x < 0 := by
   change (0 : ℝ) * 0 - 1 * 1 < 0
   norm_num
 
-variable [Invertible (2 : 𝕜)]
-
 /--
 Verifies that the symmetric orthogonal projection operator onto the $V^+$ subspace ($P^+$)
 is strictly idempotent ($P^+ \circ P^+ = P^+$), utilizing the $J^2 = I$ involutive property.
 -/
 theorem P_plus_idempotent (x : MajorantTopology E) :
-    P_plus (𝕜 := 𝕜) (E := E) (P_plus (𝕜 := 𝕜) (E := E) x) = P_plus (𝕜 := 𝕜) (E := E) x := by
-  -- Establish the involutive property (J^2 = I) for the evaluated vector
-  have h_J : (continuousJ (𝕜 := 𝕜) (E := E)) ((continuousJ (𝕜 := 𝕜) (E := E)) x) = x := by
+    P_plus (E := E) (P_plus (E := E) x) = P_plus (E := E) x := by
+  have h_J : (continuousJ (E := E)) ((continuousJ (E := E)) x) = x := by
     let y : E := x
-    have h : HasJOperator.J (R := 𝕜) (V := E) (HasJOperator.J (R := 𝕜) (V := E) y) = y := J_J_eq_x y
+    have h : HasJOperator.J (R := ℝ) (V := E) (HasJOperator.J (R := ℝ) (V := E) y) = y := J_J_eq_x y
     exact h
-  -- Unfold the definition of orthogonal projection P^+ = 1/2 (I + J)
   simp only [P_plus, _root_.add_apply, _root_.smul_apply, ContinuousLinearMap.id_apply,
     map_smul, map_add]
   erw [h_J]
   rw [add_comm _ x, ← add_smul]
-  have h_half : (⅟(2:𝕜) + ⅟(2:𝕜)) = 1 := by
-    calc ⅟(2:𝕜) + ⅟(2:𝕜) = 2 * ⅟(2:𝕜) := by ring
-    _ = 1 := mul_invOf_self 2
+  have h_half : ((2 : ℝ)⁻¹ + (2 : ℝ)⁻¹) = 1 := by norm_num
   rw [h_half, one_smul]
 
 /--
 Validates that the fundamental symmetry $J$ fulfills the explicit architectural bounds
 of $J$-self-adjointness over the indefinite metric: $[Jx, y] = [x, Jy]$.
 -/
-instance : IsJAdjoint (HasJOperator.J (R := 𝕜) (V := E)).toLinearMap where
-  j_adjoint x y := HasJOperator.J_self_adjoint (R := 𝕜) (V := E) x y
+instance : IsJAdjoint (HasJOperator.J (R := ℝ) (V := E)).toLinearMap where
+  j_adjoint x y := HasJOperator.J_self_adjoint (R := ℝ) (V := E) x y
 
 /-!
 ## 2. Kinematics.lean Tests

@@ -49,7 +49,15 @@ namespace MultiplicityWitness
 
 /-- Decidable soundness check matching `ZeroMultiplicityCertificate::validate_invariants`. -/
 def isValid (w : MultiplicityWitness) : Bool :=
+  let subsetBound := w.polyDegree / w.multiplicityM
+  let expectedBound :=
+    if w.genus == 1 then
+      1 + 2 * subsetBound + w.branchDegree
+    else
+      1 + w.prime * subsetBound
   (0 < w.multiplicityM) &&
+  (w.fieldSize == w.prime ^ w.extensionDegree) &&
+  (w.deducedUpperBound == expectedBound) &&
   w.phiNonzeroVerified &&
   w.vanishingVerified &&
   (w.multiplicityM * w.subsetSize ≤ w.polyDegree) &&
@@ -79,7 +87,7 @@ def witnessEcP29Hasse : MultiplicityWitness :=
     phiNonzeroVerified := true
     vanishingVerified := true }
 
-/-- Verified `F_{5^2}` (`q = 25`) witness crossing `m = 7 ≥ p = 5` via Lucas hyperderivatives. -/
+/-- Verified `F_{5^2}` (`q = 25`) witness (`y² = x³ + x + 1`, `N_25 = 27 ≤ 44`, `m = 7 ≥ p = 5`). -/
 def witnessEcP5Ext2Crossing : MultiplicityWitness :=
   { fixtureId := "ec_p5_ext2"
     prime := 5
@@ -87,14 +95,14 @@ def witnessEcP5Ext2Crossing : MultiplicityWitness :=
     fieldSize := 25
     genus := 1
     engine := .hasseHyperderivative
-    subsetSize := 15
-    projectivePoints := 32
+    subsetSize := 13
+    projectivePoints := 27
     multiplicityM := 7
     degreeA := 24
     blocksB := 5
-    polyDegree := 136
+    polyDegree := 143
     branchDegree := 3
-    deducedUpperBound := 42
+    deducedUpperBound := 44
     crossedCharacteristicP := true
     phiNonzeroVerified := true
     vanishingVerified := true }

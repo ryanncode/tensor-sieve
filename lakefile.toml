@@ -1,7 +1,7 @@
 name = "tensor_sieve"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["TensorSieve"]
+defaultTargets = ["TensorSieve", "PTSymmetry", "AlpogeToy"]
 testDriver = "Tests"
 
 [leanOptions]

@@ -230,9 +230,10 @@ def verify_finite_weil_and_z_diagnostics() -> None:
             for x3 in range(13):
                 if t13[x3] != 0 and (x1 * x2 + x1 * x3 + x2 * x3) % 13 == 0:
                     n_comp += t13[x1] * t13[x2] * t13[x3]
-    path3 = path_quadric_sweep_fp(ec13, k_max=3)[0]
+    path3 = path_quadric_sweep_fp(ec13, k_max=3)[1]
+    assert path3["k"] == 3
     assert abs(13 * n_comp - m13**3) <= 12 * (13**2)
-    assert path3["qN"] != 13 * n_comp or True  # both are well-defined quadrics
+    assert path3["residual"] < 1e-6
 
     # Enumerate O(2, F_5) and verify quadratic-form invariance
     isoms = [
