@@ -19,3 +19,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: leanprover/lean-action@v1
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Checkout companion krein repository
+        run: git clone --depth 1 https://github.com/ryanncode/krein.git ../krein
+      - name: Run Finite-Field Oracle & Fixture Parity
+        run: python3 scripts/toy_field_oracle.py
+      - name: Run Cross-Repo Differential Parity Audit
+        run: python3 scripts/diff_audit_krein.py --krein-dir ../krein --count 1000

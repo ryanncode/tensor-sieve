@@ -132,7 +132,7 @@ theorem countFactors_div_prime {n p : ℕ} (hp : p.Prime) (hdvd : p ∣ n) (hn :
 /-- Diagonal cross-branch amplitudes are exact casts of `diagonalAmplitudeInt`. -/
 lemma crossBranchAmplitude_self_eq_cast (a : ℕ) :
     crossBranchAmplitude a a = (diagonalAmplitudeInt a : ℂ) := by
-  dsimp [crossBranchAmplitude, diagonalAmplitudeInt]
+  dsimp [crossBranchAmplitude, crossBranchAmplitudeInt, diagonalAmplitudeInt]
   have h_eq : (a == a) = true := beq_self_eq_true a
   rw [h_eq, if_pos rfl]
   apply Complex.ext
@@ -155,14 +155,22 @@ lemma foldl_diagonal_eq_cast (l : List ℕ) (init : ℤ) :
     rw [h_add]
     exact ih (init + diagonalAmplitudeInt head)
 
-/-- The trace of the coherence matrix over any finite slice is an integer. -/
-theorem traceHamiltonian_is_int (slice : List ℕ) :
-    ∃ (bound : ℤ), traceHamiltonian slice = bound := by
-  dsimp [traceHamiltonian]
-  use slice.foldl (fun acc a => acc + diagonalAmplitudeInt a) 0
+/-- Computable integer trace matching `traceHamiltonian slice`. -/
+def traceHamiltonianInt (slice : List ℕ) : ℤ :=
+  slice.foldl (fun acc a => acc + diagonalAmplitudeInt a) 0
+
+/-- Exact cast equivalence between `traceHamiltonian` and computable `traceHamiltonianInt`. -/
+theorem traceHamiltonian_eq_intCast (slice : List ℕ) :
+    traceHamiltonian slice = (traceHamiltonianInt slice : ℂ) := by
+  dsimp [traceHamiltonian, traceHamiltonianInt]
   have h0 : (0 : ℂ) = ((0 : ℤ) : ℂ) := by simp
   rw [h0]
   exact foldl_diagonal_eq_cast slice 0
+
+/-- The trace of the coherence matrix over any finite slice is an integer. -/
+theorem traceHamiltonian_is_int (slice : List ℕ) :
+    ∃ (bound : ℤ), traceHamiltonian slice = bound :=
+  ⟨traceHamiltonianInt slice, traceHamiltonian_eq_intCast slice⟩
 
 private lemma foldl_diagonal_uniform (l : List ℕ) (k : ℕ) (init : ℤ)
     (hunif : ∀ x ∈ l, countFactors x = k) :
@@ -240,5 +248,28 @@ theorem global_spectral_invariance
   refine ⟨bound, h_bound, ?_⟩
   intro x _
   exact delta_consistency (x : ℤ) (N.val : ℤ)
+
+/--
+Canonical slice invariance theorem strengthening `global_spectral_invariance`:
+binds strictly descending duplicate-free ordering, exact prime-step predecessor
+membership, integer slice trace, and binary `diracDeltaGate` consistency.
+-/
+theorem global_spectral_invariance_canonical
+  (N : SemanticAddress)
+  (slice : List ℕ)
+  (h_slice : slice = nextSlice [N.val]) :
+  slice.Pairwise (· > ·) ∧
+  slice.Nodup ∧
+  (∀ y, y ∈ slice ↔ ∃ p, N.val ≠ 0 ∧ p.Prime ∧ p ∣ N.val ∧ y = N.val / p) ∧
+  (∃ (bound : ℤ),
+    traceHamiltonian slice = bound ∧
+    (∀ x ∈ slice,
+      diracDeltaGate (x : ℤ) (N.val : ℤ) = 1 ∨ diracDeltaGate (x : ℤ) (N.val : ℤ) = 0)) := by
+  subst h_slice
+  refine ⟨nextSlice_sorted_gt [N.val], nextSlice_nodup [N.val], ?_, ?_⟩
+  · intro y
+    rw [mem_nextSlice_iff]
+    simp
+  · exact global_spectral_invariance N (nextSlice [N.val]) rfl
 
 end KinematicRiemann

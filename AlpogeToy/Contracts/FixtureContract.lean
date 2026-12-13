@@ -72,4 +72,11 @@ theorem ec_p5_ext2_nonsingular : isEllipticNonsingular 5 1 1 = true := by
 theorem composite_p6_not_nonsingular : isEllipticNonsingular 6 (-1) 0 = false := by
   decide
 
+/-- Exact soundness/completeness equivalence for `isEllipticNonsingular`. -/
+theorem isEllipticNonsingular_iff (p : Nat) (a b : Int) :
+    isEllipticNonsingular p a b = true ↔
+      5 ≤ p ∧ Nat.Prime p ∧ (4 * a ^ 3 + 27 * b ^ 2) % (p : Int) ≠ 0 := by
+  unfold isEllipticNonsingular
+  simp [bne_iff_ne]
+
 end AlpogeToy.Contracts

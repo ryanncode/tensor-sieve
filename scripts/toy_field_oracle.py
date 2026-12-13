@@ -4,8 +4,10 @@ Mirrors `krein/src/alpoge_toy/` (`mod.rs`, `field.rs`, `curves.rs`, `path_quadri
 and `tensor-sieve/AlpogeToy/`.
 """
 import cmath
+import json
 import math
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Literal, Union
 
 
@@ -31,15 +33,34 @@ class CurveFixture:
     curve: Union[EllipticWeierstrass, ArtinSchreierQuadratic]
 
 
-CANONICAL_FIXTURES = [
-    CurveFixture("ec_p13", 13, 1, 1, EllipticWeierstrass(1, 1)),
-    CurveFixture("ec_p17_cm", 17, 1, 1, EllipticWeierstrass(-1, 0)),
-    CurveFixture("ec_p19_large_m", 19, 1, 1, EllipticWeierstrass(2, 1)),
-    CurveFixture("ec_p29", 29, 1, 1, EllipticWeierstrass(1, 1)),
-    CurveFixture("as_p5", 5, 1, 2, ArtinSchreierQuadratic(1)),
-    CurveFixture("as_p7", 7, 1, 3, ArtinSchreierQuadratic(1)),
-    CurveFixture("as_p11", 11, 1, 5, ArtinSchreierQuadratic(2)),
-]
+def load_canonical_fixtures() -> list[CurveFixture]:
+    fixtures_path = Path(__file__).resolve().parent.parent / "data" / "fixtures.json"
+    payload = json.loads(fixtures_path.read_text(encoding="utf-8"))
+    out: list[CurveFixture] = []
+    for row in payload["canonical_fixtures"]:
+        curve_raw = row["curve"]
+        if curve_raw["kind"] == "elliptic_weierstrass":
+            curve: Union[EllipticWeierstrass, ArtinSchreierQuadratic] = EllipticWeierstrass(
+                int(curve_raw["a"]), int(curve_raw["b"])
+            )
+        elif curve_raw["kind"] == "artin_schreier_quadratic":
+            curve = ArtinSchreierQuadratic(int(curve_raw["c"]))
+        else:
+            raise ValueError(f"Unsupported curve kind: {curve_raw['kind']}")
+        out.append(
+            CurveFixture(
+                row["id"],
+                int(row["prime"]),
+                int(row["extension_degree"]),
+                int(row["genus"]),
+                curve,
+            )
+        )
+    return out
+
+
+ALL_CANONICAL_FIXTURES = load_canonical_fixtures()
+CANONICAL_FIXTURES = [fx for fx in ALL_CANONICAL_FIXTURES if fx.extension_degree == 1]
 
 
 def legendre(val: int, p: int) -> int:

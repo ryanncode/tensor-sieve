@@ -388,7 +388,18 @@ and the formal verification of the global spectral invariance theorem with zero 
 #check traceHamiltonian_of_uniform_weight
 #check sliceJ_of_uniform_weight
 #check sliceKreinOperator_isHermitian_of_uniform_weight
+#check distinctPrimeFactors_sorted_lt
+#check distinctPrimeFactors_nodup
+#check mem_distinctPrimeFactors_iff
+#check nextSlice_sorted_desc
+#check nextSlice_nodup
+#check nextSlice_sorted_gt
+#check mem_nextSlice_iff
+#check crossBranchAmplitude_eq_intCast
+#check sliceKreinOperator_entry_eq_intCast
+#check traceHamiltonian_eq_intCast
 #check global_spectral_invariance
+#check global_spectral_invariance_canonical
 
 /-!
 ## 12. Discrete Trace Identity and Prime Density Tests (Path 3)
@@ -418,6 +429,14 @@ combinatorial Laplacian traces to Bruhat-Tits prime valuation densities.
 #print axioms sliceJ_of_uniform_weight
 #print axioms sliceKreinOperator_isHermitian_of_uniform_weight
 #print axioms countFactors_div_prime
+#print axioms distinctPrimeFactors_sorted_lt
+#print axioms mem_distinctPrimeFactors_iff
+#print axioms nextSlice_sorted_gt
+#print axioms mem_nextSlice_iff
+#print axioms crossBranchAmplitude_eq_intCast
+#print axioms sliceKreinOperator_entry_eq_intCast
+#print axioms traceHamiltonian_eq_intCast
 #print axioms global_spectral_invariance
+#print axioms global_spectral_invariance_canonical
 
 end KinematicRiemann.TestSuite

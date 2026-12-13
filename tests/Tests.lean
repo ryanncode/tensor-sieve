@@ -17,6 +17,9 @@ import AlpogeToy
 #print axioms AlpogeToy.Engines.scaledFourierMatrix_gram_eq_scalar
 #print axioms AlpogeToy.Engines.seesaw_chain_two_adjoint
 #print axioms AlpogeToy.Engines.ranks_chain_step_compat
+#print axioms AlpogeToy.Contracts.isEllipticNonsingular_iff
+#print axioms AlpogeToy.Contracts.checkHasseWeilSqBool_eq_true_iff
+#print axioms AlpogeToy.Certificates.MultiplicityWitness.isValid_sound
 #print axioms AlpogeToy.Certificates.witnessEcP29Hasse_valid
 #print axioms AlpogeToy.Certificates.witnessEcP5Ext2Crossing_valid
 #print axioms AlpogeToy.Certificates.ecP29_stepanov_bound_from_phi

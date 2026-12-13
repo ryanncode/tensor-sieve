@@ -65,4 +65,11 @@ end ZeroMultiplicityWitness
 def checkHasseWeilSqBool (q genus nProj : Nat) : Bool :=
   (((nProj : Int) - ((q : Int) + 1)) ^ 2) ≤ (4 * (genus : Int) ^ 2 * (q : Int))
 
+/-- Equivalence between `checkHasseWeilSqBool` and `satisfiesHasseWeilSq`. -/
+theorem checkHasseWeilSqBool_eq_true_iff (d : CurveDomain) (nProj : Nat) :
+    checkHasseWeilSqBool d.fieldSize d.genus nProj = true ↔
+      satisfiesHasseWeilSq d nProj := by
+  unfold checkHasseWeilSqBool satisfiesHasseWeilSq
+  simp
+
 end AlpogeToy.Contracts

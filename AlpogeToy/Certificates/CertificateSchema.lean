@@ -43,16 +43,23 @@ structure MultiplicityWitness where
 
 namespace MultiplicityWitness
 
+def expectedBranchDegree (genus : Nat) : Nat :=
+  if genus == 1 then 3 else genus
+
 /-- Decidable soundness check matching `ZeroMultiplicityCertificate::validate_invariants`. -/
 def isValid (w : MultiplicityWitness) : Bool :=
+  let expectedBranch := expectedBranchDegree w.genus
   let subsetBound := w.polyDegree / w.multiplicityM
   let expectedBound :=
     if w.genus == 1 then
       1 + 2 * subsetBound + w.branchDegree
     else
       1 + w.prime * subsetBound
+  (Nat.Prime w.prime) &&
+  (1 ≤ w.extensionDegree) &&
   (0 < w.multiplicityM) &&
   (w.fieldSize == w.prime ^ w.extensionDegree) &&
+  (w.branchDegree == expectedBranch) &&
   (w.deducedUpperBound == expectedBound) &&
   w.phiNonzeroVerified &&
   w.vanishingVerified &&
@@ -60,6 +67,27 @@ def isValid (w : MultiplicityWitness) : Bool :=
   (w.projectivePoints ≤ w.deducedUpperBound) &&
   (w.crossedCharacteristicP == (w.prime ≤ w.multiplicityM)) &&
   checkHasseWeilSqBool w.fieldSize w.genus w.projectivePoints
+
+/-- Soundness bridge from decidable `MultiplicityWitness.isValid` to domain and Hasse-Weil props. -/
+theorem isValid_sound (w : MultiplicityWitness) (h : w.isValid = true) :
+    let d : CurveDomain := ⟨w.prime, w.extensionDegree, w.genus⟩
+    d.IsValid ∧
+    0 < w.multiplicityM ∧
+    w.fieldSize = d.fieldSize ∧
+    w.branchDegree = expectedBranchDegree w.genus ∧
+    w.multiplicityM * w.subsetSize ≤ w.polyDegree ∧
+    w.projectivePoints ≤ w.deducedUpperBound ∧
+    satisfiesHasseWeilSq d w.projectivePoints := by
+  unfold isValid at h
+  simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
+  rcases h with
+    ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hprime, hext⟩, hpos⟩, hfs⟩, hbranch⟩, _⟩, _⟩, _⟩, hvan⟩, hpts⟩, _⟩, hhw⟩
+  refine ⟨⟨hprime, hext⟩, hpos, hfs, hbranch, hvan, hpts, ?_⟩
+  have hhw' : checkHasseWeilSqBool (⟨w.prime, w.extensionDegree, w.genus⟩ : CurveDomain).fieldSize
+      (⟨w.prime, w.extensionDegree, w.genus⟩ : CurveDomain).genus w.projectivePoints = true := by
+    simpa [CurveDomain.fieldSize, hfs] using hhw
+  exact (checkHasseWeilSqBool_eq_true_iff ⟨w.prime, w.extensionDegree, w.genus⟩
+    w.projectivePoints).mp hhw'
 
 end MultiplicityWitness
 
@@ -115,6 +143,19 @@ theorem witnessEcP29_forged_crossed_invalid :
 
 theorem witnessEcP29_forged_bound_invalid :
     ({ witnessEcP29Hasse with deducedUpperBound := 51 }).isValid = false := by
+  decide
+
+theorem witnessEcP29_forged_composite_prime_invalid :
+    ({ witnessEcP29Hasse with prime := 6, fieldSize := 6, crossedCharacteristicP := true }).isValid
+      = false := by
+  decide
+
+theorem witnessEcP29_forged_zero_ext_invalid :
+    ({ witnessEcP29Hasse with extensionDegree := 0, fieldSize := 1 }).isValid = false := by
+  decide
+
+theorem witnessEcP29_forged_branch_invalid :
+    ({ witnessEcP29Hasse with branchDegree := 4, deducedUpperBound := 51 }).isValid = false := by
   decide
 
 section PolynomialWitnessVerification
