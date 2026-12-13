@@ -109,6 +109,14 @@ theorem witnessEcP29Hasse_valid : witnessEcP29Hasse.isValid = true := by
 theorem witnessEcP5Ext2Crossing_valid : witnessEcP5Ext2Crossing.isValid = true := by
   decide
 
+theorem witnessEcP29_forged_crossed_invalid :
+    ({ witnessEcP29Hasse with crossedCharacteristicP := true }).isValid = false := by
+  decide
+
+theorem witnessEcP29_forged_bound_invalid :
+    ({ witnessEcP29Hasse with deducedUpperBound := 51 }).isValid = false := by
+  decide
+
 section PolynomialWitnessVerification
 
 open Polynomial

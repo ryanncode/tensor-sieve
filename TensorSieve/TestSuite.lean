@@ -369,6 +369,10 @@ and the formal verification of the global spectral invariance theorem with zero 
 #guard coprimalityMask 12 18 == 0
 #guard valuationZeroMask 3 10 == 1
 #guard valuationZeroMask 3 12 == 0
+#guard distinctPrimeFactors 6 == [2, 3]
+#guard distinctPrimeFactors 252 == [2, 3, 7]
+#guard nextSlice [6] == [3, 2]
+#guard nextSlice [126, 84, 36] == [63, 42, 28, 18, 12]
 
 #check coprimalityMask_consistency
 #check coprimalityMask_eq_diracDeltaGate

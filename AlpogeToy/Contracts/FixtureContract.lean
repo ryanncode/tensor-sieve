@@ -27,9 +27,9 @@ structure CurveFixture where
   curve : CurveSpec
   deriving Repr, DecidableEq
 
-/-- Short Weierstrass discriminant condition `4a^3 + 27b^2 ≠ 0 (mod p)`. -/
+/-- Short Weierstrass discriminant condition `4a^3 + 27b^2 ≠ 0 (mod p)` over prime `p ≥ 5`. -/
 def isEllipticNonsingular (p : Nat) (a b : Int) : Bool :=
-  5 ≤ p ∧ ((4 * a ^ 3 + 27 * b ^ 2) % (p : Int) != 0)
+  5 ≤ p ∧ Nat.Prime p ∧ ((4 * a ^ 3 + 27 * b ^ 2) % (p : Int) != 0)
 
 /-- Canonical finite-field curve fixture catalog (`ec_p13` through `as_p11`). -/
 def canonicalFixtures : List CurveFixture :=
@@ -67,6 +67,9 @@ theorem ec_p29_nonsingular : isEllipticNonsingular 29 1 1 = true := by
   decide
 
 theorem ec_p5_ext2_nonsingular : isEllipticNonsingular 5 1 1 = true := by
+  decide
+
+theorem composite_p6_not_nonsingular : isEllipticNonsingular 6 (-1) 0 = false := by
   decide
 
 end AlpogeToy.Contracts

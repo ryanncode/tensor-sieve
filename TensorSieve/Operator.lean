@@ -49,11 +49,11 @@ def compLocalDegree (a : SemanticAddress) : ℕ :=
 /-- Recursively extracts distinct prime factors with explicit fuel. -/
 def distinctPrimeFactorsFuel (fuel : ℕ) (n : ℕ) (p : ℕ) (acc : List ℕ) : List ℕ :=
   match fuel with
-  | 0 => acc
+  | 0 => acc.reverse
   | f + 1 =>
-    if n <= 1 then acc
+    if n <= 1 then acc.reverse
     else if p * p > n then
-      if !acc.contains n then n :: acc else acc
+      (if !acc.contains n then n :: acc else acc).reverse
     else if n % p == 0 then
       let rec remove_p (y : ℕ) (f2 : ℕ) :=
         match f2 with
@@ -63,7 +63,7 @@ def distinctPrimeFactorsFuel (fuel : ℕ) (n : ℕ) (p : ℕ) (acc : List ℕ) :
     else
       distinctPrimeFactorsFuel f n (p + 1) acc
 
-/-- Computes distinct prime factors of `n`. -/
+/-- Computes distinct prime factors of `n` in ascending order, matching `krein`. -/
 def distinctPrimeFactors (n : ℕ) : List ℕ :=
   distinctPrimeFactorsFuel n n 2 []
 
@@ -325,13 +325,16 @@ theorem krein_eigenvalue_real_of_non_isotropic {n : ℕ}
 def traceHamiltonian (slice : List ℕ) : ℂ :=
   slice.foldl (fun acc a => acc + crossBranchAmplitude a a) 0
 
-/-- Computes the next horizontal topological slice moving downward by single prime steps. -/
+/--
+Computes the next horizontal topological slice moving downward by single prime steps,
+sorted descending to match `krein`.
+-/
 def nextSlice (slice : List ℕ) : List ℕ :=
   let next_nodes := slice.flatMap (fun x =>
     let factors := distinctPrimeFactors x
     factors.map (fun p => x / p)
   )
-  List.eraseDups next_nodes
+  (List.eraseDups next_nodes).mergeSort (fun a b => b ≤ a)
 
 /-- Sequence of downward slice states `(level, x, localDegree)`. -/
 def emissionSpectrumDown (start : ℕ) (steps : ℕ) : List (ℕ × ℕ × ℕ) :=
