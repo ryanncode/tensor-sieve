@@ -1,6 +1,6 @@
 # tensor-sieve
 
-`tensor-sieve` is a Lean 4 proof library and Python experiment suite for studying discrete arithmetic operators, indefinite Krein-space symmetries, and finite-field bounds linked to the spacing of Riemann zeta zeros. Interactive browser visualizations of both parts live in the companion Rust/WebAssembly app [`krein`](https://github.com/ryanncode/krein).
+`tensor-sieve` is a Lean 4 proof library and Python experiment suite for studying discrete arithmetic operators, indefinite Krein-space symmetries, and finite-field bounds linked to the spacing of Riemann zeta zeros. Interactive browser visualizations run directly at **[ryanncode.github.io/krein](https://ryanncode.github.io/krein/)** ([GRH Prototype](https://ryanncode.github.io/krein/?tab=alpoge_toy) · companion Rust/WASM repo [`krein`](https://github.com/ryanncode/krein)).
 
 - **`TensorSieve` & `PTSymmetry`** formalize finite divisor-slice matrices, trace formulas, and real Krein-space ($J$-self-adjoint) structure alongside numerical eigenvalue probes comparing prime-graph spectra against Gaussian Unitary Ensemble (GUE) spacing.
 - **`AlpogeToy`** formalizes the finite-field prototype behind Levent Alpöge's November 2026 `remark.pdf` ($qN = M^k + R$, Hasse hyperderivative Stepanov bounds, and finite Weil seesaw duality).
