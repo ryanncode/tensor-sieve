@@ -1,8 +1,3 @@
-/-
-Copyright (c) 2026 tensor-sieve Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: tensor-sieve Contributors
--/
 import AlpogeToy.Contracts.CurveDomain
 import Mathlib.Tactic.Linarith
 
